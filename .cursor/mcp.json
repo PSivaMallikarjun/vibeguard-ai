@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "vibeguard": {
+      "command": "vibeguard-mcp",
+      "env": {
+        "VIBEGUARD_PROJECT_ROOT": "/absolute/path/to/your/app",
+        "VIBEGUARD_ENGINE": "langgraph"
+      }
+    }
+  }
+}
