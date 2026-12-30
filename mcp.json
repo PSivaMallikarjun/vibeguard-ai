@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "vibeguard": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "vibeguard.server"],
+      "cwd": "${PLUGIN_ROOT}",
+      "env": {
+        "VIBEGUARD_PROJECT_ROOT": "${VIBEGUARD_PROJECT_ROOT}",
+        "VIBEGUARD_ENGINE": "${VIBEGUARD_ENGINE:-langgraph}"
+      }
+    }
+  }
+}

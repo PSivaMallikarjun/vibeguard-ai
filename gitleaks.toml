@@ -1,0 +1,3 @@
+title = "VibeGuard default secret rules"
+[extend]
+useDefault = true

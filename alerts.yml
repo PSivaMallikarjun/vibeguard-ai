@@ -1,0 +1,10 @@
+groups:
+  - name: guard-staging
+    rules:
+      - alert: OtelScrapeUnavailable
+        expr: up{job="staging-otel"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Staging OpenTelemetry metrics endpoint unavailable"

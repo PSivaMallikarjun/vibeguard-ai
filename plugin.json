@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibeguard-ai",
+  "version": "0.1.0",
+  "description": "Evidence-first production engineering audits for AI-assisted application development.",
+  "author": { "name": "Siva Mallikarjun" },
+  "keywords": ["production-readiness", "security", "architecture", "mcp", "vibe-coding"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "VibeGuard AI",
+        "shortDescription": "Production readiness audits",
+        "longDescription": "Audit architecture, security, databases, testing, DevOps and observability before shipping an AI-built application. VibeGuard uses deterministic checks, optional real scanner adapters, local Ollama advice, fail-closed release gates and human-approved constrained remediation.",
+        "developerName": "Siva Mallikarjun",
+        "category": "Developer Tools",
+        "capabilities": [],
+        "defaultPrompt": "Use VibeGuard to audit my application, explain evidence and unresolved controls, and produce a prioritized remediation plan. Never claim production approval without fresh evidence and human verification."
+      }
+    }
+  }
+}
