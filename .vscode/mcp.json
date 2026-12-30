@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "vibeguard": {
+      "type": "stdio",
+      "command": "vibeguard-mcp",
+      "env": {
+        "VIBEGUARD_PROJECT_ROOT": "${workspaceFolder}",
+        "VIBEGUARD_ENGINE": "langgraph"
+      }
+    }
+  }
+}
