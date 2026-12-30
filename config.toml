@@ -1,7 +1,0 @@
-[mcp_servers.vibeguard]
-command = "vibeguard-mcp"
-startup_timeout_sec = 30
-tool_timeout_sec = 1900
-[mcp_servers.vibeguard.env]
-VIBEGUARD_PROJECT_ROOT = "/absolute/path/to/your/app"
-VIBEGUARD_ENGINE = "langgraph"
