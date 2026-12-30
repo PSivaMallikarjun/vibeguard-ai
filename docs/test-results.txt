@@ -1,0 +1,27 @@
+test_real_stdio (test_mcp.MCPTest.test_real_stdio) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/pydantic_settings/sources/utils.py:47: IncompleteFieldDefinitionWarning: Field 'lifespan' has an incomplete definition: its annotation contains an unresolved forward reference, so settings sources may fail to correctly resolve its value. Call `model_rebuild()` on the model where the field is defined, once all the referenced types are defined.
+  warnings.warn(
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+ok
+test_adapters_decode (test_vibeguard.Tests.test_adapters_decode) ... ok
+test_attestation_bound_to_report (test_vibeguard.Tests.test_attestation_bound_to_report) ... ok
+test_cloud_disabled (test_vibeguard.Tests.test_cloud_disabled) ... ok
+test_control_marker_not_pass (test_vibeguard.Tests.test_control_marker_not_pass) ... ok
+test_docker_command_is_constrained (test_vibeguard.Tests.test_docker_command_is_constrained) ... ok
+test_high_cannot_be_attested_away (test_vibeguard.Tests.test_high_cannot_be_attested_away) ... ok
+test_langgraph_parity (test_vibeguard.Tests.test_langgraph_parity) ... skipped 'LangGraph unavailable in this environment'
+test_malformed_report_blocked (test_vibeguard.Tests.test_malformed_report_blocked) ... ok
+test_partial_audit_blocked (test_vibeguard.Tests.test_partial_audit_blocked) ... ok
+test_proposal_approved_once (test_vibeguard.Tests.test_proposal_approved_once) ... ok
+test_proposal_no_mutation_and_decline (test_vibeguard.Tests.test_proposal_no_mutation_and_decline) ... ok
+test_real_builtin_scan (test_vibeguard.Tests.test_real_builtin_scan) ... ok
+test_reject_symlink_remediation (test_vibeguard.Tests.test_reject_symlink_remediation) ... ok
+test_scanner_failure (test_vibeguard.Tests.test_scanner_failure) ... ok
+test_scanner_unavailable_blocks (test_vibeguard.Tests.test_scanner_unavailable_blocks) ... ok
+test_stale_proposal (test_vibeguard.Tests.test_stale_proposal) ... ok
+test_symlink_and_path_traversal (test_vibeguard.Tests.test_symlink_and_path_traversal) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.296s
+
+OK (skipped=1)
