@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: vibeguard-mcp
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: VIBEGUARD_TRANSPORT
+        value: streamable-http
+      - key: VIBEGUARD_PROJECT_ROOT
+        value: /project
+      - key: VIBEGUARD_ENGINE
+        value: direct
+      - key: VIBEGUARD_MCP_PATH
+        value: /mcp

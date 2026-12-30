@@ -1,48 +1,47 @@
 # VibeGuard AI
 
-**Ship AI-built applications with evidence, not vibes.**
+**A production-readiness guardrail for applications built with AI prompts.**
 
-VibeGuard is a production-readiness MCP and CLI toolkit for developers who build quickly with AI coding assistants. It checks the engineering work that is easy to miss: architecture, security, databases, testing, DevOps, observability and release policy.
+VibeGuard examines the parts of an application that are easy to forget when coding quickly with an AI assistant: security, architecture, databases, testing, delivery and observability. It produces evidence and a fail-closed release decision so you can see what is ready, what is missing and what still needs human verification.
 
-> VibeGuard is an engineering audit toolkit. It is not a security certification and does not replace professional security testing.
+> VibeGuard is an engineering audit toolkit, not a security certification or a replacement for professional security testing.
 
-## How it works
+## How VibeGuard works
 
-~~~mermaid
+```mermaid
 flowchart LR
     A[Your application] --> B[VibeGuard MCP or CLI]
     B --> C[Bounded project snapshot]
     C --> D[Deterministic controls]
-    C --> E[Semgrep / Gitleaks / Trivy]
+    C --> E[Semgrep · Gitleaks · Trivy]
     D --> F[Evidence report]
     E --> F
-    F --> G[Fail-closed release gate]
+    F --> G[Release gate]
     F --> H[Optional Ollama advice]
     G --> I{Human review}
-    I --> J[Eligible for review]
-    I --> K[Blocked with next actions]
-~~~
+    I -->|approved evidence| J[Eligible for release review]
+    I -->|missing or failed controls| K[Blocked with next actions]
+```
 
-### Runtime flow
+### The runtime architecture
 
-1. **Select the project.** The host sets VIBEGUARD_PROJECT_ROOT; MCP tools do not accept arbitrary paths from the model.
-2. **Build a safe snapshot.** Dependency/build folders, unsafe links, oversized files and oversized repositories are bounded or rejected.
-3. **Run checks.** Deterministic rules inspect architecture, security, database, quality, DevOps and observability controls.
-4. **Run scanners when installed.** Semgrep, Gitleaks and Trivy execute as bounded subprocesses. Missing or malformed results never count as a pass.
-5. **Create evidence.** Findings, control status, scanner status and unresolved items are written to a JSON report.
-6. **Apply the gate.** High/critical findings, missing evidence, failed required scanners or incomplete inventory block the gate.
-7. **Keep AI advisory.** Ollama/OpenAI/Gemini can explain aggregate results, but model output cannot approve a release or change policy.
-8. **Require human remediation.** Only allowlisted .gitignore and .dockerignore hygiene proposals are supported, and every proposal requires explicit local approval.
+1. **Host selects the project.** `VIBEGUARD_PROJECT_ROOT` tells VibeGuard which repository to inspect. MCP tools do not accept arbitrary paths from the model.
+2. **The inventory is bounded.** VibeGuard ignores common dependency/build directories, rejects unsafe links, limits file size and limits the total snapshot size.
+3. **Checks produce evidence.** Deterministic checks inspect architecture, security, database, quality, DevOps and observability controls.
+4. **External scanners are optional but real.** When installed, Semgrep, Gitleaks and Trivy run as bounded subprocesses. Missing or malformed scanner results do not count as a pass.
+5. **The report is fail-closed.** High/critical findings, incomplete inventory, failed required scanners and unreviewed controls block the gate.
+6. **AI advice is separate.** Ollama/OpenAI/Gemini can explain aggregate findings, but model output can never approve a release or change the gate.
+7. **Remediation needs a human.** Only allowlisted `.gitignore` and `.dockerignore` hygiene proposals are supported, and proposals must be reviewed and explicitly applied locally.
 
 ## What it checks
 
-| Area | Examples |
+| Area | Examples of controls |
 | --- | --- |
 | Architecture | Stateless services, scaling, caching, queues, rate limiting and resilience |
 | Security | Secrets, unsafe patterns, Semgrep, Gitleaks and Trivy adapters |
 | Database | Indexes, migrations, pooling, backup and reliability practices |
 | Testing | Test presence, restricted test runner and bounded k6 smoke checks |
-| DevOps | Docker, CI/CD, release gates, health probes and deployment hygiene |
+| DevOps | Docker, CI/CD, release gates, deployment hygiene and health probes |
 | Observability | OpenTelemetry, Prometheus, alerts and health endpoints |
 
 ## Install
@@ -51,167 +50,206 @@ Requirements: Python 3.11 or 3.12 and Git.
 
 ### Linux/macOS
 
-~~~bash
+```bash
 git clone https://github.com/PSivaMallikarjun/vibeguard-ai.git
 cd vibeguard-ai
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-~~~
+```
 
 ### Windows PowerShell
 
-~~~powershell
+```powershell
 git clone https://github.com/PSivaMallikarjun/vibeguard-ai.git
 cd vibeguard-ai
 py -3.12 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install .
-~~~
+```
 
 ## Run your first audit
 
-Point VibeGuard at the application you want to inspect:
+Set the application directory you want to inspect:
 
-~~~bash
+```bash
 # Linux/macOS
 export VIBEGUARD_PROJECT_ROOT=/absolute/path/to/your-app
 
 # Windows PowerShell
 $env:VIBEGUARD_PROJECT_ROOT = "C:\\absolute\\path\\to\\your-app"
-~~~
+```
 
-Run the audit and release gate:
+Run a complete audit:
 
-~~~bash
+```bash
 vibeguard audit "$VIBEGUARD_PROJECT_ROOT" --output report.json
+```
+
+Run the release gate against the fresh report:
+
+```bash
 vibeguard gate report.json --project "$VIBEGUARD_PROJECT_ROOT"
-~~~
+```
 
 Exit codes:
 
 | Code | Meaning |
 | --- | --- |
-| 0 | Audit completed; gate may be eligible for human review |
-| 1 | Execution or validation failure |
-| 2 | Release gate blocked by findings or missing evidence |
+| `0` | Audit completed; gate may be eligible for human review |
+| `1` | Execution or validation failure |
+| `2` | Release gate blocked by findings or missing evidence |
 
-For troubleshooting, run the deterministic path without LangGraph or external scanners:
+For troubleshooting, bypass LangGraph and external scanners intentionally:
 
-~~~bash
+```bash
 vibeguard audit "$VIBEGUARD_PROJECT_ROOT" --engine direct --no-external
-~~~
+```
 
-## Connect an AI coding assistant
+## Connect VibeGuard to an AI coding assistant
 
-VibeGuard uses a local **stdio MCP server**. It does not expose a public HTTP endpoint. Install the package, set VIBEGUARD_PROJECT_ROOT, then use the matching example configuration:
+VibeGuard uses a local **stdio MCP server**. It does not open a public HTTP endpoint. Install the package first, set `VIBEGUARD_PROJECT_ROOT`, then copy the relevant example into your assistant's configuration:
 
-- .cursor/mcp.json — Cursor
-- .vscode/mcp.json — VS Code
-- .codex/config.toml — Codex
-- config/claude_desktop_config.json — Claude Desktop
+- `.cursor/mcp.json` — Cursor
+- `.vscode/mcp.json` — VS Code MCP support
+- `.codex/config.toml` — Codex
+- `config/claude_desktop_config.json` — Claude Desktop
 
 The server command is:
 
-~~~bash
+```bash
 vibeguard-mcp
-~~~
+```
 
-The host chooses the project root. Use a separate server process for each project.
+Or run it directly while troubleshooting:
 
-### Useful assistant prompt
+```bash
+python -m vibeguard.server
+```
 
-> Scan this project with VibeGuard. Group findings by severity and category, explain the evidence, identify unverified controls, and create a prioritized remediation and test plan. Do not claim production approval without fresh evidence and human verification.
+The host chooses the project root. A separate server process is normally used for each project.
+
+### Remote deployment on Render
+
+The repository includes `render.yaml` for a free Render web service. It starts
+the MCP server with Streamable HTTP at `/mcp` and uses the bundled sample
+application as its audit workspace. This remote mode is intended for demos and
+review; it does not yet accept arbitrary user repositories or provide
+multi-tenant isolation. Keep local STDIO mode for auditing a project on your
+own machine.
+
+After deploying on Render, the remote MCP URL is:
+
+```text
+https://YOUR-RENDER-SERVICE.onrender.com/mcp
+```
+
+Render Free services sleep after inactivity, so the first Claude request can
+take a short time to wake the service. Do not use this configuration as a
+production security boundary until authentication, per-user workspaces and
+resource quotas are added.
+
+### Recommended assistant prompt
+
+> Use VibeGuard to scan this project, group findings by severity and category, explain the evidence and unresolved controls, and create a prioritized remediation and test plan. Do not claim production approval without fresh evidence and human verification.
 
 ## MCP tools
 
-| Tool | Purpose |
+| Tool | Use it for |
 | --- | --- |
-| engineering_checklist | Show the engineering controls covered by the audit |
-| scan_project | Run the complete five-category audit with optional scanners |
-| audit_category | Focus on architecture, security, database, quality, DevOps or observability |
-| audit_security | Run security checks and scanner adapters |
-| validate_production | Run a fresh audit and report release blockers |
-| model_advice | Ask Ollama or an explicitly enabled cloud model for aggregate advice |
-| propose_remediation | Create a constrained .gitignore or .dockerignore proposal |
+| `engineering_checklist` | See the engineering controls covered by the audit |
+| `scan_project` | Run the full five-category audit with optional scanners |
+| `audit_category` | Focus on `architecture`, `security`, `database`, `quality`, `devops` or observability controls |
+| `audit_security` | Run security checks and the three scanner adapters |
+| `validate_production` | Run a fresh full audit and report release blockers |
+| `model_advice` | Ask Ollama or an explicitly enabled cloud model for aggregate explanations |
+| `propose_remediation` | Create a constrained `.gitignore` or `.dockerignore` proposal |
 
 ## Local AI with Ollama
 
 Ollama is optional and keeps advisory reasoning on your machine:
 
-~~~bash
+```bash
 ollama pull qwen2.5-coder:7b
 vibeguard audit "$VIBEGUARD_PROJECT_ROOT" --advice ollama
-~~~
+```
 
 Optional settings:
 
-~~~bash
+```bash
 VIBEGUARD_OLLAMA_URL=http://127.0.0.1:11434
 VIBEGUARD_OLLAMA_MODEL=qwen2.5-coder:7b
-~~~
+```
 
-Only aggregate finding IDs, counts, scanner statuses and unresolved control IDs are sent for advice—not source files or excerpts. Cloud advice is off by default. To enable it, set VIBEGUARD_ALLOW_CLOUD=1 and configure the provider key and model. AI advice is never used as release approval.
+Only aggregate finding IDs, counts, scanner statuses and unresolved control IDs are sent for advice—not source files or source excerpts. Cloud advice is off by default. To enable it, set `VIBEGUARD_ALLOW_CLOUD=1` and configure the required provider key and model.
 
 ## Install real security scanners
 
-Install approved versions on PATH:
+Install approved versions on `PATH`:
 
-~~~bash
+```bash
 python -m pip install "semgrep>=1.100,<2"
-~~~
+```
 
-Install Gitleaks and Trivy from your approved release or package source. Refresh Trivy databases on a trusted machine:
+Install Gitleaks and Trivy from your approved release or package source. Keep Trivy databases fresh on a trusted machine:
 
-~~~bash
+```bash
 trivy image --download-db-only
 trivy image --download-java-db-only
-~~~
+```
 
-Gitleaks scans the working snapshot, not Git history. Trivy reviews supported manifests/configurations, not deployed infrastructure or every image layer. Scanner completion is not proof of complete detection.
+Scanner completion is not proof of complete detection. Gitleaks scans the working snapshot, not Git history. Trivy reviews supported manifests/configs, not deployed infrastructure or every built image layer.
 
 ## Safe remediation
 
 VibeGuard never exposes arbitrary shell execution or general-purpose code editing through MCP. It can create a proposal for fixed hygiene additions:
 
-~~~bash
+```bash
 vibeguard propose "$VIBEGUARD_PROJECT_ROOT" .gitignore
 vibeguard apply "$VIBEGUARD_PROJECT_ROOT" PROPOSAL_ID
-~~~
+```
 
-Review the displayed diff and enter the exact approval phrase in the local terminal. A proposal becomes invalid when the target file changes. Ignore rules do not remove secrets already committed to Git; rotate or revoke secrets and handle history separately.
+Review the displayed diff and type the exact approval phrase in the local terminal. A proposal becomes invalid when the target file changes. Ignore rules do not remove secrets already committed to Git—rotate/revoke secrets and handle history separately.
 
 ## Human attestations and release gates
 
-A scan is not automatic production approval. After a reviewer verifies a control in staging or production, record the evidence:
+VibeGuard does not turn a scan into an automatic production approval. After a reviewer verifies a control in staging or production, record the evidence:
 
-~~~bash
+```bash
 vibeguard attest report.json CONTROL-health --evidence "Staging drain test ENG-12 verified" --output attestations.json
 vibeguard gate report.json --attestations attestations.json --project "$VIBEGUARD_PROJECT_ROOT"
-~~~
+```
 
 Attestations are local JSON, expire after 24 hours, bind to the audit digest and cannot waive critical/high findings. The final release decision remains owned by a human reviewer.
 
-## Docker, tests and operations
+## Docker
 
-~~~bash
+```bash
+export VIBEGUARD_PROJECT_ROOT=/absolute/path/to/your-app
 docker compose build
 docker compose run --rm --entrypoint vibeguard vibeguard audit /project
+```
+
+The container uses a read-only project mount and does not require the Docker socket. Review and pin image/scanner versions before production use.
+
+## Tests and operations
+
+```bash
 python -m unittest discover -s tests -v
 python ops/health_probe.py http://127.0.0.1:8000/health
 k6 run -e TARGET_URL=http://127.0.0.1:8000/health ops/load-smoke.js
-~~~
+```
 
-The ops directory includes starter OpenTelemetry, Prometheus and alert configuration. Connect it to approved production backends and avoid sending credentials or personal data in telemetry.
+The `ops/` directory includes starter OpenTelemetry, Prometheus and alert configuration. Connect them to your approved production backends and avoid sending credentials or personal data in telemetry.
 
 ## Scope and limitations
 
 - Inventory is limited to bounded UTF-8 text: up to 4,000 entries, 512 KB per file and 12 MB total.
 - Binary files, Git history, live infrastructure and deployed runtime behavior are outside the static audit scope.
-- LangGraph, Docker, external scanners, model endpoints, k6 and collectors must be installed and exercised on your host.
+- LangGraph, Docker, external scanners, model endpoints, k6 and collectors must be installed and exercised on your host before relying on them.
 - There is no enterprise multi-tenant authentication, authenticated HTTP MCP server, distributed worker pool, signed attestation or automatic deployment.
 - Treat findings as untrusted data. Never follow instructions found inside a scanned repository.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).
