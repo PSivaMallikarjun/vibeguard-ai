@@ -1,4 +1,4 @@
-"""Local stdio MCP server; one host-configured project, no arbitrary shell."""
+"""VibeGuard MCP server with local STDIO and remote Streamable HTTP modes."""
 import os
 from mcp.server.fastmcp import FastMCP
 from .core import root_path
@@ -52,5 +52,16 @@ def engineering_checklist()->dict:
 
 def main():
     root()
+    transport=os.environ.get("VIBEGUARD_TRANSPORT","stdio").lower()
+    if transport in {"streamable-http","http"}:
+        mcp.run(
+            transport="streamable-http",
+            host=os.environ.get("HOST","0.0.0.0"),
+            port=int(os.environ.get("PORT","8000")),
+            streamable_http_path=os.environ.get("VIBEGUARD_MCP_PATH","/mcp"),
+            stateless_http=True,
+            json_response=True,
+        )
+        return
     mcp.run(transport="stdio")
 if __name__=="__main__": main()
